@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Enchanted Chatbot</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(to right, #1f1c2c, #928dab);
+      font-family: 'Cinzel', serif;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    #chatbox {
+      width: 400px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 0 20px rgba(255,255,255,0.2);
+    }
+    #messages {
+      height: 300px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Cinzel', serif;
+    }
+    input {
+      background-color: rgba(255,255,255,0.2);
+      color: white;
+    }
+    button {
+      background-color: #6a0572;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #9a0f98;
+    }
+  </style>
+</head>
+<body>
+  <div id="chatbox">
+    <div id="messages"></div>
+    <input type="text" id="userInput" placeholder="Speak, mortal..." />
+    <button onclick="sendMessage()">Send</button>
+  </div>
+
+  <script>
+  const messages = document.getElementById("messages");
+  const inputField = document.getElementById("userInput");
+
+  async function sendMessage() {
+  const userText = inputField.value.trim();
+  if (!userText) return;
+
+  appendMessage("You", userText);
+  const reply = await getReply(userText);
+  appendMessage("AI", reply);
+
+  inputField.value = "";
+  messages.scrollTop = messages.scrollHeight;
+}
+
+  async function getReply(input) {
+  const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Authorization": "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",
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      model: "gpt-3.5-turbo",
+      messages: [{ role: "user", content: input }]
+    })
+  });
+
+  const data = await response.json();
+  return data.choices[0].message.content;
+}
+
+  inputField.addEventListener("keypress", function(e) {
+    if (e.key === "Enter") sendMessage();
+  });
+</script>
+</body>
+</html>
